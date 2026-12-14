@@ -9,13 +9,11 @@ COPY ./web ./
 COPY ./VERSION /build/VERSION
 RUN DISABLE_ESLINT_PLUGIN='true' VITE_REACT_APP_VERSION=$(cat /build/VERSION) bun run build
 
-FROM golang:1.26.10-alpine@sha256:9ce231b28998b32e116927c61aa5c406183061d4f3f2d61b292c88e7f6bdf7ca AS builder2
-# ponytail: proxy.golang.org gives 403 from Docker VM (GFW SNI filter); goproxy.cn works.
-# The Liara mirror (Iran) is first so builds on Iranian networks download fast;
-# the other proxies remain as fallbacks.
+FROM golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS builder2
 ENV GOPROXY=https://mirror-go.pkg.shecan.ir,https://mirror.kargadan.ir/repository/go-group/,direct
 # goproxy.cn drops long HTTP/2 streams (GOAWAY) mid-download; HTTP/1.1 survives.
 ENV GODEBUG=http2client=0
+
 ENV GO111MODULE=on CGO_ENABLED=0 GOWORK=off
 
 ARG TARGETOS
